@@ -1,0 +1,462 @@
+{
+  "uid": "foresthill",
+  "title": "Trailpost · Western States 100",
+  "schemaVersion": 39,
+  "version": 5,
+  "refresh": "5s",
+  "time": {
+    "from": "now-3h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Прогнозов за сеанс",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "foresthill-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT count(*) AS \"Прогнозы\" FROM forecasts WHERE run_id=(select max(id) from runs)",
+          "format": "table",
+          "rawQuery": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Окна с прогнозом выше порога",
+      "type": "stat",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "foresthill-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT count(*) AS \"Окна\" FROM forecasts WHERE run_id=(select max(id) from runs) AND estimate>capacity",
+          "format": "table",
+          "rawQuery": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Средняя ошибка, чел. / 15 мин",
+      "type": "stat",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "foresthill-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT avg(abs(estimate-actual)) AS \"MAE\" FROM forecasts WHERE run_id=(select max(id) from runs)",
+          "format": "table",
+          "rawQuery": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Задержка обработчика, такты",
+      "type": "stat",
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "foresthill-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT (sent-minute)/5 AS \"В очереди\" FROM runs ORDER BY id DESC LIMIT 1",
+          "format": "table",
+          "rawQuery": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Прибытия · $station",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 16,
+        "h": 8
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "foresthill-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT created_at AS time,estimate AS \"Прогноз\",actual AS \"Факт\",capacity AS \"Порог\" FROM forecasts WHERE run_id=(select max(id) from runs) AND station IN (${station:sqlstring}) ORDER BY created_at",
+          "format": "time_series",
+          "rawQuery": true
+        }
+      ],
+      "options": {}
+    },
+    {
+      "id": 6,
+      "title": "Время обработки, p95 (мс)",
+      "type": "stat",
+      "gridPos": {
+        "x": 16,
+        "y": 4,
+        "w": 8,
+        "h": 4
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "foresthill-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT percentile_cont(0.95) WITHIN GROUP (ORDER BY latency_ms) AS \"мс\" FROM forecasts WHERE run_id=(select max(id) from runs)",
+          "format": "table",
+          "rawQuery": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Прогнозов за последнюю минуту",
+      "type": "stat",
+      "gridPos": {
+        "x": 16,
+        "y": 8,
+        "w": 8,
+        "h": 4
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "foresthill-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT count(*) FROM forecasts WHERE run_id=(select max(id) from runs) AND created_at>=now()-interval '1 minute'",
+          "format": "table",
+          "rawQuery": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 8,
+      "title": "Почасовая витрина Airflow",
+      "type": "table",
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 24,
+        "h": 7
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "foresthill-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT race_hour AS \"Час забега\",forecasts AS \"Прогнозы\",warnings AS \"Превышения\",round(mae::numeric,2) AS \"MAE\",refreshed_at AS \"Обновлено\" FROM hourly_metrics WHERE run_id=(select max(id) from runs) ORDER BY race_hour",
+          "format": "table",
+          "rawQuery": true
+        }
+      ],
+      "options": {}
+    },
+    {
+      "id": 15,
+      "title": "Инциденты и распределение ресурсов · последний сеанс",
+      "type": "table",
+      "gridPos": {"x": 0, "y": 19, "w": 24, "h": 6},
+      "datasource": {"type": "postgres", "uid": "foresthill-pg"},
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT p.name AS \"Пункт\", CASE i.status WHEN 'new' THEN 'Новый' WHEN 'acknowledged' THEN 'В работе' ELSE 'Закрыт' END AS \"Статус\", i.owner AS \"Ответственный\", i.peak AS \"Пик\", i.capacity AS \"Порог на пике\", l.resources->>'volunteers' AS \"Волонтёры сейчас\", l.resources->>'tables' AS \"Столы сейчас\" FROM incidents i JOIN course_points p USING(station) LEFT JOIN station_limits l USING(run_id,station) WHERE run_id=(SELECT max(id) FROM runs) ORDER BY i.status='closed',i.opened DESC"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Нагрузка пунктов в ближайшие 15 минут",
+      "type": "table",
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "foresthill-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT p.name AS \"Пункт\", f.estimate AS \"Прогноз\", coalesce(l.capacity,f.capacity) AS \"Текущий порог\", greatest(f.estimate-coalesce(l.capacity,f.capacity),0) AS \"Сверх порога\" FROM forecasts f JOIN runs r ON r.id=f.run_id AND f.minute=r.minute JOIN course_points p ON p.station=f.station LEFT JOIN station_limits l ON l.station=f.station AND l.run_id=r.id WHERE r.id=(SELECT max(id) FROM runs) ORDER BY 4 DESC,p.distance_km"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "row",
+      "title": "Prometheus",
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 11,
+      "type": "stat",
+      "title": "Доступность FastAPI",
+      "gridPos": {
+        "x": 0,
+        "y": 34,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trailpost-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=~\"api|inference\"}",
+          "legendFormat": "{{job}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "HTTP-запросы по сервису и статусу",
+      "gridPos": {
+        "x": 12,
+        "y": 34,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trailpost-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (job, status) (rate(http_requests_total{job=~\"api|inference\"}[1m]))",
+          "legendFormat": "{{job}} · {{status}}",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Сохранённые прогнозы в секунду",
+      "gridPos": {
+        "x": 0,
+        "y": 41,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trailpost-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(trailpost_forecasts_written_total{job=\"inference\"}[1m])",
+          "legendFormat": "Прогнозы/с",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Полное время обработки такта Kafka, p95",
+      "gridPos": {
+        "x": 12,
+        "y": 41,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "trailpost-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(trailpost_tick_duration_seconds_bucket{job=\"inference\"}[1m])))",
+          "legendFormat": "p95",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      }
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "station",
+        "label": "Пункт",
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "foresthill-pg"
+        },
+        "query": "SELECT name AS __text,station AS __value FROM course_points WHERE kind='aid' ORDER BY distance_km",
+        "refresh": 1,
+        "current": {
+          "text": "Foresthill",
+          "value": "foresthill"
+        }
+      }
+    ]
+  }
+}

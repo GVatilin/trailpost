@@ -1,0 +1,443 @@
+.header-inner nav button {
+  position: relative;
+  padding: 10px 11px;
+  white-space: nowrap;
+}
+.nav-count {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  background: #a83c26;
+  color: white;
+  border-radius: 20px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.op-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  align-items: start;
+  gap: 16px;
+}
+.op-grid > .panel:only-child {
+  grid-column: 1 / -1;
+}
+.op-grid h3 {
+  font-size: 15px;
+  letter-spacing: -0.3px;
+  margin: 22px 0 12px;
+}
+.op-actions,
+.simulation-status,
+.owner,
+.supply-list > div,
+.scenario-list button,
+.issue-list button,
+.decision-list li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.op-actions {
+  margin: 14px 0 0;
+  flex-wrap: wrap;
+}
+.op-actions button {
+  white-space: nowrap;
+}
+.op-actions select {
+  max-width: 100%;
+}
+.issue-list,
+.scenario-list {
+  margin-top: 16px;
+}
+.issue-list {
+  max-height: 520px;
+  overflow: auto;
+}
+.issue-list button,
+.scenario-list button {
+  width: 100%;
+  text-align: left;
+  background: white;
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 15px 14px;
+  font-weight: 560;
+}
+.issue-list button {
+  border-bottom: 1px solid #eef0ea;
+  border-radius: 0;
+  gap: 15px;
+}
+.issue-list button:first-child {
+  border-top: 1px solid var(--line);
+}
+.issue-list button:hover,
+.scenario-list button:hover {
+  background: #f7f8f4;
+}
+.issue-list button[aria-pressed="true"],
+.scenario-list button[aria-pressed="true"] {
+  background: #e8f0e5;
+  box-shadow: inset 3px 0 var(--pine);
+  color: var(--pine);
+}
+.issue-list button > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.issue-list button small,
+.experiment-table td small,
+.test-stats small,
+.issue-peak small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.issue-list b {
+  font-weight: 640;
+  display: block;
+  margin-bottom: 4px;
+}
+.issue-list button > strong {
+  color: #963d27;
+  font-size: 16px;
+}
+.issue-detail .section-head {
+  margin-bottom: 13px;
+}
+.badge.red {
+  background: #fae8e2;
+  color: #933421;
+}
+.issue-peak,
+.test-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-radius: 10px;
+  background: #f7f6f1;
+  padding: 18px 22px;
+  gap: 17px;
+}
+.issue-peak strong,
+.test-stats strong {
+  display: block;
+  font-size: 28px;
+  letter-spacing: -1px;
+  margin-top: 3px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.issue-peak strong {
+  color: #963d27;
+}
+.owner {
+  margin: 18px 0 14px;
+  align-items: flex-end;
+}
+.op-grid label {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--muted);
+}
+.op-grid label input,
+.op-grid label select {
+  min-width: 0;
+  width: 100%;
+  height: 37px;
+}
+.owner label {
+  flex: 1;
+}
+.decision-list {
+  margin: 12px 0 16px;
+  list-style: none;
+  padding: 0;
+  max-height: 320px;
+  overflow: auto;
+}
+.decision-list li {
+  font-size: 13px;
+  gap: 17px;
+  align-items: baseline;
+  color: #384b40;
+  line-height: 1.6;
+  border-top: 1px solid #e8ebe4;
+  padding: 10px 0;
+  overflow-wrap: anywhere;
+}
+.decision-list time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  color: var(--pine);
+  white-space: nowrap;
+}
+.plan-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+.plan-submit {
+  align-self: end;
+}
+.plan-submit button,
+.scenario-setup > .primary {
+  width: 100%;
+}
+.plan-submit p {
+  color: #963d27;
+  font-size: 12px;
+}
+.estimate-table {
+  width: 100%;
+}
+.estimate-table td:last-child,
+.estimate-table th:last-child {
+  color: #19543b;
+  font-weight: 680;
+  background: #edf3e9;
+}
+.estimate-table td:not(:first-child) {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.estimate-table th,
+.estimate-table td {
+  white-space: normal;
+}
+.supply-list > div {
+  border-top: 1px solid #eaeee7;
+  padding: 10px 0;
+  font-size: 13px;
+}
+.supply-list > div span:first-of-type {
+  flex: 1;
+}
+.supply-list b {
+  margin-right: 12px;
+}
+.supply-list svg {
+  color: var(--pine);
+}
+.plan-result > .light-btn {
+  margin-top: 10px;
+}
+.plan-grid .plan-fields {
+  margin-top: 18px;
+}
+.scenario-list button {
+  gap: 14px;
+}
+.scenario-list button svg:last-child {
+  margin-left: auto;
+}
+.scenario-setup > label {
+  margin: 20px 0 14px;
+}
+.scenario-setup .plan-fields {
+  grid-template-columns: 1fr minmax(148px, 1fr);
+}
+.scenario-setup .hint,
+.scenario-report .hint {
+  font-size: 13px;
+  line-height: 1.65;
+}
+.scenario-report .hint {
+  max-width: 62%;
+  margin-bottom: 0;
+}
+.scenario-report .badge {
+  font-size: 12px;
+  padding: 7px 12px;
+}
+.test-stats {
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 17px;
+  background: #edf2eb;
+  color: var(--pine);
+}
+.simulation-status {
+  width: 100%;
+  background: #fbecd1;
+  border-radius: 8px;
+  color: #75480e;
+  margin-bottom: 14px;
+  gap: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.simulation-status button {
+  background: transparent;
+  color: inherit;
+  border-radius: 8px;
+  min-height: 38px;
+}
+.simulation-status button:hover {
+  background: #75480e0d;
+}
+.notice-open {
+  gap: 9px;
+  flex: 1;
+  text-align: left;
+  padding: 10px 12px 10px 14px;
+}
+.notice-open svg:last-child {
+  margin-left: auto;
+}
+.notice-close {
+  width: 40px;
+  align-self: stretch;
+  justify-content: center;
+}
+.map-pin.incomplete {
+  box-shadow: 0 0 0 5px #f4bc44;
+}
+.map-key .key-late {
+  background: #e6a530;
+}
+.quality-note {
+  color: #855110;
+  background: #fbecd1;
+  font-size: 12px;
+  border-radius: 8px;
+  padding: 10px;
+  line-height: 1.5;
+}
+.experiment-table td {
+  white-space: nowrap;
+}
+.op-grid .text-link,
+.scenario-report .text-link {
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--pine);
+  background: none;
+  font-weight: 650;
+  font-size: 13px;
+}
+@media (max-width: 1150px) {
+  .header-inner nav {
+    gap: 3px;
+  }
+  .header-inner nav button {
+    padding: 10px 7px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .header-inner nav button > svg {
+    display: none;
+  }
+}
+@media (max-width: 940px) {
+  .header-inner {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 12px;
+  }
+  .header-inner nav {
+    justify-content: flex-start;
+    overflow: auto;
+    padding: 5px 0 8px;
+    min-width: 0;
+    border-top: 1px solid var(--line);
+  }
+  .header-inner nav button {
+    flex: 1 0 auto;
+    justify-content: center;
+  }
+  .nav-count {
+    top: -4px;
+    right: 0;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 3px;
+    font-size: 9px;
+  }
+  .op-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .op-grid .section-head,
+  .experiment-table .section-head {
+    flex-wrap: wrap;
+  }
+  .plan-submit .primary {
+    height: auto;
+    min-height: 37px;
+    padding-block: 6px;
+  }
+}
+@media (max-width: 760px) {
+  .op-grid {
+    display: block;
+  }
+  .issue-list {
+    max-height: 240px;
+  }
+  .issue-peak,
+  .test-stats {
+    grid-template-columns: 1fr 1fr;
+    padding: 14px;
+  }
+  .issue-peak strong,
+  .test-stats strong {
+    font-size: 24px;
+  }
+  .scenario-report .hint {
+    max-width: 100%;
+  }
+  .scenario-report .section-head {
+    flex-wrap: wrap;
+  }
+  .session-select,
+  .session-select select {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .actions {
+    flex-shrink: 0;
+  }
+  .plan-fields {
+    gap: 12px;
+  }
+  .plan-fields label {
+    align-content: end;
+  }
+  .header-inner nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .header-inner nav button {
+    font-size: 11.5px;
+    padding: 8px 2px;
+  }
+  .journal-picker {
+    max-width: 100%;
+  }
+  .estimate-table td,
+  .estimate-table th {
+    padding: 10px 6px;
+  }
+  .op-actions {
+    gap: 7px;
+  }
+  .op-actions button {
+    font-size: 12px;
+    padding-inline: 9px;
+  }
+}

@@ -1,0 +1,139 @@
+name: foresthill
+x-service: &service
+  image: foresthill-service:local
+  restart: unless-stopped
+  environment: &service-env
+    DATABASE_URL: postgresql://race:race@postgres:5432/race
+    KAFKA_BROKER: kafka:9092
+    LOG_DIR: /var/log/foresthill
+  volumes:
+    - app_logs:/var/log/foresthill
+    - ./data:/srv/data:ro
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: race
+      POSTGRES_USER: race
+      POSTGRES_PASSWORD: race
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./app/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U race -d race"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  kafka:
+    image: apache/kafka:3.9.1
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: -Xmx384m -Xms256m
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+  inference:
+    <<: *service
+    build: .
+    environment:
+      <<: *service-env
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      MLFLOW_HTTP_REQUEST_TIMEOUT: 6
+      MLFLOW_HTTP_REQUEST_MAX_RETRIES: 1
+    command: ["uvicorn", "app.inference:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports: ["127.0.0.1:18091:8000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      kafka: {condition: service_healthy}
+      mlflow: {condition: service_started}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  api:
+    <<: *service
+    pull_policy: never
+    ports: ["127.0.0.1:18090:8000"]
+    depends_on:
+      inference: {condition: service_healthy}
+  airflow:
+    image: apache/airflow:2.10.5-python3.11
+    restart: unless-stopped
+    command: ["bash", "-c", "airflow db migrate && exec airflow scheduler"]
+    environment:
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/airflow.db
+      AIRFLOW__SCHEDULER__PARSING_PROCESSES: "1"
+      DATABASE_URL: postgresql://race:race@postgres:5432/race
+    volumes:
+      - ./airflow:/opt/airflow/dags:ro
+      - airflow_state:/opt/airflow
+    depends_on:
+      inference: {condition: service_healthy}
+  mlflow:
+    build:
+      context: .
+      target: tracking
+    restart: unless-stopped
+    command:
+      - mlflow
+      - server
+      - --host=0.0.0.0
+      - --port=5000
+      - --workers=1
+      - --backend-store-uri=sqlite:////tracking/mlflow.db
+      - --artifacts-destination=/tracking/artifacts
+      - --allowed-hosts=mlflow:5000,localhost:*,127.0.0.1:*
+    ports: ["127.0.0.1:15000:5000"]
+    volumes:
+      - mlflow_data:/tracking
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')"]
+      interval: 10s
+      timeout: 4s
+      retries: 20
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    restart: unless-stopped
+    ports: ["127.0.0.1:19090:9090"]
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+  grafana:
+    image: grafana/grafana:11.6.0
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/race.json
+    ports: ["127.0.0.1:13090:3000"]
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      postgres: {condition: service_healthy}
+
+volumes:
+  pgdata:
+  kafka_data:
+  airflow_state:
+  app_logs:
+  prometheus_data:
+  mlflow_data:

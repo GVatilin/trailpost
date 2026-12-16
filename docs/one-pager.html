@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Trailpost · Карта трассы</title>
+  <style>
+    @page {size: A4 landscape; margin: 0}
+    * {box-sizing: border-box}
+    body {margin: 0; font-family: Arial, sans-serif; color: #242522; background: white}
+    main {width: 297mm; height: 210mm; padding: 14mm 18mm; margin: auto}
+    header {padding-bottom: 5mm; border-bottom: 1px solid #999}
+    header div {font-size: 11pt; color: #50514e}
+    h1 {font: 34pt Georgia, serif; margin: 3mm 0 2mm}
+    header p {font-size: 13pt; margin: 0}
+    section {display: grid; grid-template-columns: 1fr 1fr; gap: 12mm; margin-top: 6mm}
+    h2 {font: bold 15pt Arial, sans-serif; margin: 0 0 2mm}
+    p {font-size: 11pt; line-height: 1.4; margin: 0 0 3mm}
+    .metrics {display: flex; gap: 8mm; margin: 5mm 0 0; border-top: 1px solid #999}
+    .metrics div {padding: 3mm 0 1mm; flex: 1; font-size: 9pt}
+    strong {display: block; font-size: 22pt; margin-bottom: 1mm}
+    footer {margin-top: 3mm; font-size: 8pt; color: #555}
+    a {color: inherit}
+  </style>
+</head>
+<body><main>
+<header><div>Trailpost · Western States 100</div><h1>Когда открывать второй стол?</h1><p>Прогноз прибытий на 20 пунктов питания вдоль трассы длиной 161,3 км.</p></header>
+<section>
+  <article><h2>Решение организатора</h2><p>В симуляции забега 2024 года на Devil’s Thumb ожидалось 20 человек при пороге 12. Пришли 19. Капитан подтверждает инцидент и рассчитывает смену. При нормативе 150 секунд на человека четыре волонтёра за двумя столами могут принять 24 бегуна за 15 минут.</p>
+  <h2>Данные</h2><p>4 028 участий в 11 забегах Western States. Данные 2024 и 2025 годов охватывают все 20 пунктов питания. Старт, финиш и отсечка Escarpment вынесены на карту отдельно.</p></article>
+  <article><h2>Прогноз и контроль</h2><p>Два сервиса FastAPI передают отметки через Kafka и сохраняют прогнозы Ridge в PostgreSQL. В React доступны карта, журнал решений, план ресурсов и семь тестовых сценариев. Grafana показывает состояние пунктов и технические метрики из Prometheus.</p>
+  <h2>Переобучение</h2><p>Airflow обновляет архив и витрину. При изменении выборки сервис обучает кандидата и переключает версию при снижении MAE на сезоне 2024 года. В MLflow можно сопоставить эксперименты и загрузить модель.</p></article>
+</section>
+<div class="metrics"><div><strong>7 160</strong>прогнозов за симуляцию 2025 года</div><div><strong>499</strong>окон с прогнозом выше порога 12</div><div><strong>64</strong>инцидента после объединения соседних превышений</div></div>
+<footer>Источники — <a href="https://www.wser.org/splits/">отсечки WSER</a>, <a href="https://www.wser.org/gps-info/">справочный трек WSER 2027</a>. При ускоренной загрузке забега 2025 года в Docker Compose с route-v2 записано 75,77 прогноза/с. Нормативы и запасы заданы для демонстрации.</footer>
+</main></body></html>
